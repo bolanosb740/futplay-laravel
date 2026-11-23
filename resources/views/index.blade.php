@@ -246,7 +246,7 @@
         <a href="https://www.tiktok.com/@fut.play95?_r=1&_t=ZS-9A0y0L9EhKG" target="_blank" >TikTok</a>
     </div>
 
-    <p class="derechos_autor">© 2026 FUTPLAY. Todos los derechos reservados.</p>
+    <p class="derechos_autor">© 2026 FUTPLAY. rrTodos los derechos reservados.</p>
 </footer>
 
 
