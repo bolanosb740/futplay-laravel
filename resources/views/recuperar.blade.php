@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FUTPLAY | Recuperar Contraseña</title>
-  <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
+  <meta name="csrf-token" content="{{ csrf_token() }}"> <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
   <link rel="stylesheet" href="{{ asset('css/estilos-dashboard.css') }}">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -36,7 +36,7 @@
   </main>
 
   <script src="{{ asset('js/validaciones.js') }}"></script>
-  <script src="{{ asset('js/auth.js') }}"></script>
+  @include('partials.sesion') <script src="{{ asset('js/auth.js') }}"></script>
   <script src="{{ asset('js/recuperar.js') }}"></script>
 </body>
 </html>

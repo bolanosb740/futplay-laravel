@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FUTPLAY | Torneos de Microfútbol</title>
-    <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}"> <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
 </head>
 <body>
 
@@ -246,7 +246,7 @@
         <a href="https://www.tiktok.com/@fut.play95?_r=1&_t=ZS-9A0y0L9EhKG" target="_blank" >TikTok</a>
     </div>
 
-    <p class="derechos_autor">© 2026 FUTPLAY. rrTodos los derechos reservadosgggggggggggg.</p>
+    <p class="derechos_autor">© 2026 FUTPLAY. Todos los derechos reservados.</p>
 </footer>
 
 

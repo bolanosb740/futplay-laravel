@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-  FutPlayAuth.redirigirSiHaySesion();
   const form = document.getElementById('form-login');
   if (!form) return;
 
@@ -7,25 +6,14 @@ document.addEventListener('DOMContentLoaded', () => {
     icon, title, text, confirmButtonColor: '#0268fb', background: '#11151d', color: '#fff'
   });
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     const correo = document.getElementById('correo').value.trim();
     const contrasena = document.getElementById('contrasena').value;
 
     if (!correo || !contrasena) return aviso('info', 'Faltan datos', 'Escribe tu correo y tu contraseña.');
+    if (!FutPlayValidar.regexCorreo.test(correo)) return aviso('warning', 'Correo no válido', 'Revisa el formato del correo.');
 
-    const usuario = FutPlayAuth.buscarPorCorreo(correo);
-    let valido = false;
-    if (usuario && usuario.hash && usuario.sal) {
-      valido = (await FutPlayAuth.hashear(contrasena, usuario.sal)) === usuario.hash;
-    }
-
-    if (!valido) {
-      return aviso('error', 'Datos incorrectos', 'Verifica tu correo y contraseña.');
-    }
-
-    FutPlayAuth.abrirSesion(usuario);
-    const destino = FutPlayAuth.PANELES[usuario.rolCodigo] || '/dashboard/jugador';
-    window.location.href = destino;
+    form.submit();
   });
 });

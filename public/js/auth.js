@@ -130,8 +130,10 @@ const FutPlayAuth = {
     try { return JSON.parse(sessionStorage.getItem(this.CLAVE_SESION)); } catch { return null; }
   },
 
-  cerrarSesion() {
+      async cerrarSesion() {
     sessionStorage.removeItem(this.CLAVE_SESION);
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    await fetch('/logout', { method: 'POST', headers: { 'X-CSRF-TOKEN': token } });
     window.location.href = '/login';
   },
 
