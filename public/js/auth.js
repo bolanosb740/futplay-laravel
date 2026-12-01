@@ -16,10 +16,7 @@ const FutPlayAuth = {
     organizador: '/dashboard/organizador'
   },
 
-  USUARIOS_ADMINISTRADORES: [
-    { nombre: 'Kevin Escobar B', correo: 'kevin.escobar@futplay.com', pass: 'Kevin.Escobar2008', rol: 'Administrador del Sistema', rolCodigo: 'admin' },
-    { nombre: 'Brandon Bolaños', correo: 'brandon.bolanos@futplay.com', pass: 'Brandon.Bolaños2009', rol: 'Administrador del Sistema', rolCodigo: 'admin' }
-  ],
+   USUARIOS_ADMINISTRADORES: [],
 
   obtenerUsuarios() {
     try { 
