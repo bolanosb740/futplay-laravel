@@ -20,6 +20,7 @@
         <li><a href="#torneos">🏆 Control Total de Torneos</a></li>
         <li><a href="#posiciones">📊 Posiciones y Tarjetas</a></li>
         <li><a href="#entrenadores">🎒 Inventario y Convocatorias</a></li>
+        <li><a href="/torneos">🏆 Gestionar Torneos (BD)</a></li>
         <li><a href="/">🏠 Volver al Inicio</a></li>
       </ul>
     </aside>

@@ -18,6 +18,7 @@
       <ul class="lista-opciones-menu">
         <li class="opcion-activa"><a href="#">🏆 Crear / Gestionar Torneos</a></li>
         <li><a href="#afiliaciones">🛡️ Afiliar / Expulsar Equipos</a></li>
+        <li><a href="/torneos">🏆 Gestionar Torneos (BD)</a></li>
         <li><a href="/">🏠 Volver al Inicio</a></li>
       </ul>
     </aside>

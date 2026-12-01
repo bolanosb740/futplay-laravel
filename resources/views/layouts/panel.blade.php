@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>FUTPLAY | @yield('titulo')</title>
+  <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/estilos-dashboard.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  <div class="estructura-dashboard">
+    <aside class="menu-lateral-panel">
+      <div class="encabezado-menu-lateral">
+        <img src="{{ asset('imagenes/logo-futplay.jpg') }}" alt="FUTPLAY">
+        <h2>FUTPLAY</h2>
+      </div>
+      <ul class="lista-opciones-menu">
+        <li class="opcion-activa"><a href="/torneos">🏆 Torneos</a></li>
+        <li><a href="{{ auth()->user()->rol_id == 1 ? '/dashboard/admin' : '/dashboard/organizador' }}">⬅️ Volver al Panel</a></li>
+        <li><a href="/">🏠 Volver al Inicio</a></li>
+      </ul>
+    </aside>
+
+    <main class="contenido-panel-principal">
+      <div class="barra-superior-usuario">
+        <h1>@yield('encabezado')</h1>
+        <div class="tarjeta-usuario-sesion">
+          <strong>{{ auth()->user()->nombres }} {{ auth()->user()->apellidos }}</strong>
+          <form method="POST" action="/logout" style="display:inline;">
+            @csrf
+            <button type="submit" class="boton-secundario" style="padding:4px 10px; font-size:10px; cursor:pointer;">Cerrar Sesión</button>
+          </form>
+        </div>
+      </div>
+
+      @if (session('exito'))
+        <div class="bloque-seccion-dashboard" style="color:#16a34a;">{{ session('exito') }}</div>
+      @endif
+      @if (session('error'))
+        <div class="bloque-seccion-dashboard" style="color:#dc2626;">{{ session('error') }}</div>
+      @endif
+
+      @yield('contenido')
+    </main>
+  </div>
+
+  @yield('scripts')
+</body>
+</html>

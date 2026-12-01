@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TorneoController;
 
 Route::view('/', 'index');
 Route::view('/recuperar', 'recuperar');
@@ -19,4 +20,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/dashboard/entrenador', 'dashboard-entrenador');
     Route::view('/dashboard/organizador', 'dashboard-organizador');
     Route::view('/dashboard/jugador', 'dashboard');
+
+    Route::get('/torneos/reporte', [TorneoController::class, 'reporte'])->name('torneos.reporte');
+    Route::resource('torneos', TorneoController::class)->except(['show']);
 });
