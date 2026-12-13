@@ -193,3 +193,8 @@ INSERT INTO roles (nombre, descripcion) VALUES
 ('entrenador', 'Gestiona un equipo'),
 ('jugador', 'Participa como jugador');
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  email VARCHAR(150) NOT NULL PRIMARY KEY,
+  token VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
