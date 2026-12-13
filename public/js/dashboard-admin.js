@@ -5,92 +5,20 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('usr-nombre').textContent = usuario.nombre || usuario.correo;
   document.getElementById('btn-logout').addEventListener('click', () => FutPlayAuth.cerrarSesion());
 
-  // Render Usuarios
-  const renderUsuarios = () => {
-    const usuarios = FutPlayAuth.obtenerUsuarios();
-    const tbody = document.getElementById('tabla-usuarios-body');
-    tbody.innerHTML = usuarios.map((u, idx) => `
-      <tr>
-        <td><strong>${u.nombre}</strong></td>
-        <td>${u.correo}</td>
-        <td>${u.telefono || 'N/A'}</td>
-        <td><span class="estado-placa estado-aceptado">${u.rol}</span></td>
-        <td>
-          ${u.rolCodigo !== 'admin' ? `
-            <button onclick="eliminarUsuario(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">Eliminar</button>
-          ` : '<span style="color:var(--gris); font-size:11px;">Admin Protegido</span>'}
-        </td>
-      </tr>
-    `).join('');
-  };
-
-  window.eliminarUsuario = (index) => {
-    const usuarios = FutPlayAuth.obtenerUsuarios();
-    const borrado = usuarios.splice(index, 1);
-    FutPlayAuth.guardarUsuarios(usuarios);
-    renderUsuarios();
-    Swal.fire({ icon: 'success', title: 'Usuario Eliminado', text: `Se eliminó a ${borrado[0].nombre}.`, confirmButtonColor: '#0268fb' });
-  };
-
-  // Render Torneos
-  const renderTorneosAdmin = () => {
-    const torneos = FutPlayAuth.obtenerTorneos();
-    const cont = document.getElementById('contenedor-torneos-admin');
-
-    cont.innerHTML = torneos.map((t, idx) => `
-      <div style="background:var(--claro); padding:18px; border-radius:8px; margin-bottom:15px; border:1px solid var(--linea);">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h4 style="font-size:20px; color:var(--negro);">${t.nombre}</h4>
-          <div>
-            <button onclick="toggleEstadoTorneoAdmin(${idx})" class="boton-secundario" style="padding:4px 8px; font-size:11px; color:var(--negro); cursor:pointer;">
-              ${t.activo ? 'Desactivar' : 'Activar'}
-            </button>
-            <button onclick="eliminarTorneoAdmin(${idx})" style="background:#dc2626; color:#fff; border:none; padding:5px 9px; border-radius:4px; cursor:pointer; font-size:11px; margin-left:6px;">
-              Eliminar Torneo
-            </button>
-          </div>
-        </div>
-        <p style="font-size:13px; color:var(--gris); margin:6px 0;">${t.descripcion}</p>
-        <div style="font-size:12px; font-weight:bold; color:var(--azul);">
-          Equipos: ${(t.equipos || []).join(', ') || 'Sin equipos'} | Jugadores: ${(t.jugadores || []).join(', ') || 'Sin jugadores'}
-        </div>
-      </div>
-    `).join('');
-  };
-
-  window.toggleEstadoTorneoAdmin = (idx) => {
-    const torneos = FutPlayAuth.obtenerTorneos();
-    torneos[idx].activo = !torneos[idx].activo;
-    FutPlayAuth.guardarTorneos(torneos);
-    renderTorneosAdmin();
-  };
-
-  window.eliminarTorneoAdmin = (idx) => {
-    const torneos = FutPlayAuth.obtenerTorneos();
-    torneos.splice(idx, 1);
-    FutPlayAuth.guardarTorneos(torneos);
-    renderTorneosAdmin();
-    Swal.fire({ icon: 'success', title: 'Torneo Eliminado', text: 'El torneo fue removido del sistema.', confirmButtonColor: '#0268fb' });
-  };
-
-  document.getElementById('form-crear-torneo-admin').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const nuevo = {
-      id: 't_' + Date.now(),
-      nombre: document.getElementById('adm-t-nombre').value.trim(),
-      imagen: document.getElementById('adm-t-imagen').value.trim(),
-      valorPersona: parseInt(document.getElementById('adm-t-persona').value) || 0,
-      valorEquipo: parseInt(document.getElementById('adm-t-equipo').value) || 0,
-      descripcion: document.getElementById('adm-t-desc').value.trim(),
-      activo: true, equipos: [], jugadores: []
-    };
-
-    const torneos = FutPlayAuth.obtenerTorneos();
-    torneos.push(nuevo);
-    FutPlayAuth.guardarTorneos(torneos);
-    renderTorneosAdmin();
-    document.getElementById('form-crear-torneo-admin').reset();
-    Swal.fire({ icon: 'success', title: 'Torneo Creado', text: 'Se registró el torneo con privilegios de Administrador.', confirmButtonColor: '#0268fb' });
+  // Confirmación antes de eliminar un usuario (se elimina en la base de datos)
+  document.querySelectorAll('.form-eliminar-usuario').forEach((f) => {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      Swal.fire({
+        icon: 'warning',
+        title: '¿Eliminar usuario?',
+        text: `Se eliminará a ${f.dataset.nombre}. Esta acción no se puede deshacer.`,
+        showCancelButton: true,
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#dc2626'
+      }).then((r) => { if (r.isConfirmed) f.submit(); });
+    });
   });
 
   // Render Posiciones & Tarjetas
@@ -181,8 +109,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renderInvitacionesAdmin();
   };
 
-  renderUsuarios();
-  renderTorneosAdmin();
   renderPosicionesAdmin();
   renderTarjetasAdmin();
   cargarInventarioAdmin();

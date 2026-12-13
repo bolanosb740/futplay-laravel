@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>FUTPLAY | Dashboard Administrador General</title>
-  <meta name="csrf-token" content="{{ csrf_token() }}"> <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
   <link rel="stylesheet" href="{{ asset('css/estilos-dashboard.css') }}">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -17,10 +18,9 @@
       </div>
       <ul class="lista-opciones-menu">
         <li class="opcion-activa"><a href="#usuarios">👥 Gestión de Usuarios</a></li>
-        <li><a href="#torneos">🏆 Control Total de Torneos</a></li>
+        <li><a href="/torneos">🏆 Control Total de Torneos</a></li>
         <li><a href="#posiciones">📊 Posiciones y Tarjetas</a></li>
         <li><a href="#entrenadores">🎒 Inventario y Convocatorias</a></li>
-        <li><a href="/torneos">🏆 Gestionar Torneos (BD)</a></li>
         <li><a href="/">🏠 Volver al Inicio</a></li>
       </ul>
     </aside>
@@ -35,11 +35,18 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 1: GESTIÓN Y CONTROL DE USUARIOS -->
+      @if (session('exito'))
+        <div class="bloque-seccion-dashboard" style="color:#16a34a;">{{ session('exito') }}</div>
+      @endif
+      @if (session('error'))
+        <div class="bloque-seccion-dashboard" style="color:#dc2626;">{{ session('error') }}</div>
+      @endif
+
+      <!-- SECCIÓN 1: USUARIOS (desde la base de datos) -->
       <div class="bloque-seccion-dashboard" id="usuarios">
         <h2>GESTIÓN Y CONTROL TOTAL DE USUARIOS REGISTRADOS</h2>
         <p style="color:var(--gris); margin-bottom:15px; font-size:14px;">Administra todos los usuarios del sistema (Jugadores, Organizadores, Árbitros, Entrenadores):</p>
-        
+
         <table class="tabla-datos-sena">
           <thead>
             <tr>
@@ -50,48 +57,49 @@
               <th>ACCIONES</th>
             </tr>
           </thead>
-          <tbody id="tabla-usuarios-body"></tbody>
+          <tbody>
+            @forelse ($usuarios as $u)
+              <tr>
+                <td><strong>{{ $u->nombres }} {{ $u->apellidos }}</strong></td>
+                <td>{{ $u->correo }}</td>
+                <td>{{ $u->telefono ?? 'N/A' }}</td>
+                <td><span class="estado-placa estado-aceptado">{{ ucfirst($roles[$u->rol_id] ?? 'sin rol') }}</span></td>
+                <td>
+                  @if ((int) $u->rol_id !== 1)
+                    <form method="POST" action="/admin/usuarios/{{ $u->id }}" class="form-eliminar-usuario" data-nombre="{{ $u->nombres }} {{ $u->apellidos }}" style="display:inline;">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">Eliminar</button>
+                    </form>
+                  @else
+                    <span style="color:var(--gris); font-size:11px;">Admin Protegido</span>
+                  @endif
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="5" style="text-align:center; color:var(--gris);">No hay usuarios registrados.</td>
+              </tr>
+            @endforelse
+          </tbody>
         </table>
       </div>
 
-      
+      <!-- SECCIÓN 2: TORNEOS (CRUD con base de datos) -->
       <div class="bloque-seccion-dashboard" id="torneos">
-        <h2>CONTROL TOTAL DE TORNEOS Y PARTICIPANTES</h2>
-        <form id="form-crear-torneo-admin" style="margin-bottom:20px;">
-          <h3 style="font-size:18px; color:var(--negro); margin-bottom:12px;">Crear Torneo Directo (Modo Administrador)</h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-            <div class="campo-formulario">
-              <label style="color:var(--negro);">Nombre del Torneo:</label>
-              <input type="text" id="adm-t-nombre" placeholder="Ej. Torneo Nacional SENA" style="background:var(--claro); color:var(--negro);" required>
-            </div>
-            <div class="campo-formulario">
-              <label style="color:var(--negro);">Imagen:</label>
-              <input type="text" id="adm-t-imagen" value="/imagenes/torneo1.svg" style="background:var(--claro); color:var(--negro);" required>
-            </div>
-            <div class="campo-formulario">
-              <label style="color:var(--negro);">Cobro Persona ($):</label>
-              <input type="number" id="adm-t-persona" value="20000" style="background:var(--claro); color:var(--negro);" required>
-            </div>
-            <div class="campo-formulario">
-              <label style="color:var(--negro);">Cobro Equipo ($):</label>
-              <input type="number" id="adm-t-equipo" value="150000" style="background:var(--claro); color:var(--negro);" required>
-            </div>
-          </div>
-          <div class="campo-formulario">
-            <label style="color:var(--negro);">Descripción Completa:</label>
-            <textarea id="adm-t-desc" rows="2" style="background:var(--claro); color:var(--negro);" required></textarea>
-          </div>
-          <button type="submit" class="boton_final" style="border:none; cursor:pointer;">CREAR TORNEO AHORA</button>
-        </form>
-
-        <h3 style="font-size:18px; color:var(--negro); margin-bottom:12px;">Todos los Torneos en la Plataforma</h3>
-        <div id="contenedor-torneos-admin"></div>
+        <h2>CONTROL TOTAL DE TORNEOS</h2>
+        <p style="color:var(--gris); margin-bottom:15px; font-size:14px;">
+          Como administrador puedes ver, crear, editar y eliminar los torneos de todos los organizadores. Los datos se guardan en la base de datos.
+        </p>
+        <a href="/torneos" class="boton_final" style="display:inline-block;">GESTIONAR TORNEOS</a>
+        <a href="/torneos/create" class="boton-secundario" style="display:inline-block; margin-left:10px; color:var(--negro); border-color:var(--negro);">+ NUEVO TORNEO</a>
+        <a href="/torneos/reporte" target="_blank" class="boton-secundario" style="display:inline-block; margin-left:10px; color:var(--negro); border-color:var(--negro);">REPORTE PDF</a>
       </div>
 
-      
+      <!-- SECCIÓN 3: POSICIONES Y TARJETAS -->
       <div class="bloque-seccion-dashboard" id="posiciones">
         <h2>TABLAS DE POSICIONES Y SANCIÓN DE TARJETAS</h2>
-        
+
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
           <div>
             <h3 style="font-size:18px; color:var(--negro); margin-bottom:10px;">Tabla de Posiciones Global</h3>
@@ -125,18 +133,17 @@
         </div>
       </div>
 
-      
+      <!-- SECCIÓN 4: INVENTARIO E INVITACIONES -->
       <div class="bloque-seccion-dashboard" id="entrenadores">
         <h2>INVENTARIO DE IMPLEMENTOS Y CONVOCATORIAS DE ENTRENAMIENTO</h2>
-        
+
         <form id="form-inv-admin" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:12px; margin-bottom:20px;">
-          <div class="campo-formulario"><label style="color:var(--negro);">Balones:</label><input type="number" id="adm-balones" style="background:var(--claro); color:var(--negro);"></div>
-          <div class="campo-formulario"><label style="color:var(--negro);">Conos:</label><input type="number" id="adm-conos" style="background:var(--claro); color:var(--negro);"></div>
-          <div class="campo-formulario"><label style="color:var(--negro);">Platillos:</label><input type="number" id="adm-platillos" style="background:var(--claro); color:var(--negro);"></div>
-          <div class="campo-formulario"><label style="color:var(--negro);">Setas:</label><input type="number" id="adm-setas" style="background:var(--claro); color:var(--negro);"></div>
-          <div class="campo-formulario"><label style="color:var(--negro);">Escaleras:</label><input type="number" id="adm-escaleras" style="background:var(--claro); color:var(--negro);"></div>
-          <div class="campo-formulario"><label style="color:var(--negro);">Vallas:</label><input type="number" id="adm-vallas" style="background:var(--claro); color:var(--negro);"></div>
-          <div class="campo-formulario"><label style="color:var(--negro);">Petos:</label><input type="number" id="adm-petos" style="background:var(--claro); color:var(--negro);"></div>
+          @foreach (['balones' => 'Balones', 'conos' => 'Conos', 'platillos' => 'Platillos', 'setas' => 'Setas', 'escaleras' => 'Escaleras', 'vallas' => 'Vallas', 'petos' => 'Petos'] as $clave => $texto)
+            <div class="campo-formulario">
+              <label style="color:var(--negro);">{{ $texto }}:</label>
+              <input type="number" id="adm-{{ $clave }}" style="background:var(--claro); color:var(--negro);">
+            </div>
+          @endforeach
         </form>
         <button form="form-inv-admin" type="submit" class="boton_final" style="border:none; cursor:pointer;">ACTUALIZAR INVENTARIO GENERAL</button>
 
@@ -147,17 +154,17 @@
               <th>JUGADOR</th>
               <th>CORREO</th>
               <th>FECHA Y LUGAR</th>
-              <th>ACCIONAL</th>
+              <th>ACCIONES</th>
             </tr>
           </thead>
           <tbody id="tabla-invitaciones-admin"></tbody>
         </table>
       </div>
-
     </main>
   </div>
 
-  @include('partials.sesion') <script src="{{ asset('js/auth.js') }}"></script>
+  @include('partials.sesion')
+  <script src="{{ asset('js/auth.js') }}"></script>
   <script src="{{ asset('js/dashboard-admin.js') }}"></script>
 </body>
 </html>
