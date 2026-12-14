@@ -20,7 +20,7 @@
         <th>MODALIDAD</th>
         <th>UBICACIÓN</th>
         <th>FECHAS</th>
-        <th>CUPO</th>
+        <th>EQUIPOS</th>
         <th>ESTADO</th>
         @if (auth()->user()->rol_id == 1)
           <th>ORGANIZADOR</th>
@@ -35,7 +35,7 @@
           <td>{{ ucfirst(str_replace('_', ' ', $t->modalidad)) }}</td>
           <td>{{ $t->ubicacion ?? '—' }}</td>
           <td>{{ $t->fecha_inicio?->format('d/m/Y') ?? '—' }} al {{ $t->fecha_fin?->format('d/m/Y') ?? '—' }}</td>
-          <td>{{ $t->max_equipos ?? '—' }}</td>
+          <td>{{ $t->equipos_inscritos }} / {{ $t->max_equipos ?? '∞' }}</td>
           <td>
             <span class="badge-status {{ in_array($t->estado, ['inscripciones', 'en_curso']) ? 'badge-activo' : 'badge-inactivo' }}">
               {{ ucfirst(str_replace('_', ' ', $t->estado)) }}
@@ -45,6 +45,7 @@
             <td>{{ $t->organizador?->nombres }} {{ $t->organizador?->apellidos }}</td>
           @endif
           <td>
+            <a href="{{ route('torneos.equipos', $t) }}" class="boton-secundario" style="padding:4px 8px; font-size:11px; color:var(--negro); border-color:var(--negro);">Equipos</a>
             <a href="{{ route('torneos.edit', $t) }}" class="boton-secundario" style="padding:4px 8px; font-size:11px; color:var(--negro); border-color:var(--negro);">Editar</a>
             <form method="POST" action="{{ route('torneos.destroy', $t) }}" class="form-eliminar" style="display:inline;">
               @csrf

@@ -34,4 +34,9 @@ class Torneo extends Model
     {
         return $this->belongsTo(User::class, 'organizador_id');
     }
+
+    public function inscripciones()
+    {
+        return $this->hasMany(Inscripcion::class, 'torneo_id');
+    }
 }

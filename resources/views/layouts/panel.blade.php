@@ -22,6 +22,7 @@
       <ul class="lista-opciones-menu">
         @if ($rol === 4)
           <li class="{{ request()->is('equipos*') ? 'opcion-activa' : '' }}"><a href="/equipos">⚽ Mis Equipos</a></li>
+          <li class="{{ request()->is('entrenador/torneos*') ? 'opcion-activa' : '' }}"><a href="/entrenador/torneos">🏆 Torneos Disponibles</a></li>
         @else
           <li class="{{ request()->is('torneos*') ? 'opcion-activa' : '' }}"><a href="/torneos">🏆 Torneos</a></li>
           <li><a href="{{ $rol === 1 ? '/dashboard/admin' : '/dashboard/organizador' }}">⬅️ Volver al Panel</a></li>
