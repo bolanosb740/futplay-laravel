@@ -23,6 +23,11 @@
         @if ($rol === 4)
           <li class="{{ request()->is('equipos*') ? 'opcion-activa' : '' }}"><a href="/equipos">⚽ Mis Equipos</a></li>
           <li class="{{ request()->is('entrenador/torneos*') ? 'opcion-activa' : '' }}"><a href="/entrenador/torneos">🏆 Torneos Disponibles</a></li>
+          <li class="{{ request()->is('entrenador/solicitudes*') ? 'opcion-activa' : '' }}"><a href="/entrenador/solicitudes">📩 Solicitudes</a></li>
+          <li class="{{ request()->is('entrenador/jugadores*') ? 'opcion-activa' : '' }}"><a href="/entrenador/jugadores">👥 Mis Jugadores</a></li>
+        @elseif ($rol === 5)
+          <li class="{{ request()->is('jugador/equipos*') ? 'opcion-activa' : '' }}"><a href="/jugador/equipos">🔎 Buscar Equipos</a></li>
+          <li class="{{ request()->is('jugador/solicitudes*') ? 'opcion-activa' : '' }}"><a href="/jugador/solicitudes">📩 Mis Solicitudes</a></li>
         @else
           <li class="{{ request()->is('torneos*') ? 'opcion-activa' : '' }}"><a href="/torneos">🏆 Torneos</a></li>
           <li><a href="{{ $rol === 1 ? '/dashboard/admin' : '/dashboard/organizador' }}">⬅️ Volver al Panel</a></li>
@@ -37,6 +42,8 @@
         <div class="tarjeta-usuario-sesion">
           @if ($rol === 4)
             <span class="etiqueta-rol-usuario">Director Técnico</span>
+          @elseif ($rol === 5)
+            <span class="etiqueta-rol-usuario">Jugador</span>
           @endif
           <strong>{{ auth()->user()->nombres }} {{ auth()->user()->apellidos }}</strong>
           <form method="POST" action="/logout" style="display:inline;">

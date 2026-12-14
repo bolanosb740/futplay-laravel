@@ -207,3 +207,26 @@ ALTER TABLE equipos
   ADD COLUMN entrenador_correo VARCHAR(150) NULL AFTER entrenador_numero_documento,
   ADD COLUMN entrenador_telefono VARCHAR(25) NULL AFTER entrenador_correo,
   ADD UNIQUE KEY uq_equipo_entrenador_categoria (entrenador_id, categoria);
+
+  DROP TABLE IF EXISTS solicitudes_equipo;
+
+CREATE TABLE solicitudes_equipo (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  equipo_id BIGINT UNSIGNED NOT NULL,
+  usuario_id BIGINT UNSIGNED NOT NULL,
+  nombres VARCHAR(100) NOT NULL,
+  apellidos VARCHAR(100) NOT NULL,
+  anio_nacimiento SMALLINT UNSIGNED NOT NULL,
+  tipo_documento ENUM('T.I.','C.C.') NOT NULL,
+  numero_documento VARCHAR(20) NOT NULL,
+  correo VARCHAR(150) NOT NULL,
+  telefono VARCHAR(25) NOT NULL,
+  estado ENUM('pendiente','aceptada','rechazada','cancelada') NOT NULL DEFAULT 'pendiente',
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_solicitud_equipo_usuario (equipo_id, usuario_id),
+  KEY idx_solicitudes_estado (estado),
+  CONSTRAINT fk_solicitudes_equipo FOREIGN KEY (equipo_id) REFERENCES equipos (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_solicitudes_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
