@@ -198,3 +198,12 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
   token VARCHAR(255) NOT NULL,
   created_at TIMESTAMP NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE equipos
+  ADD COLUMN categoria VARCHAR(30) NOT NULL DEFAULT 'libre' AFTER nombre_corto,
+  ADD COLUMN max_jugadores TINYINT UNSIGNED NOT NULL DEFAULT 22 AFTER categoria,
+  ADD COLUMN entrenador_tipo_documento ENUM('T.I.','C.C.') NULL AFTER descripcion,
+  ADD COLUMN entrenador_numero_documento VARCHAR(20) NULL AFTER entrenador_tipo_documento,
+  ADD COLUMN entrenador_correo VARCHAR(150) NULL AFTER entrenador_numero_documento,
+  ADD COLUMN entrenador_telefono VARCHAR(25) NULL AFTER entrenador_correo,
+  ADD UNIQUE KEY uq_equipo_entrenador_categoria (entrenador_id, categoria);

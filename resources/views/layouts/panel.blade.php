@@ -10,6 +10,9 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
+  @php
+    $rol = (int) auth()->user()->rol_id;
+  @endphp
   <div class="estructura-dashboard">
     <aside class="menu-lateral-panel">
       <div class="encabezado-menu-lateral">
@@ -17,8 +20,12 @@
         <h2>FUTPLAY</h2>
       </div>
       <ul class="lista-opciones-menu">
-        <li class="opcion-activa"><a href="/torneos">🏆 Torneos</a></li>
-        <li><a href="{{ auth()->user()->rol_id == 1 ? '/dashboard/admin' : '/dashboard/organizador' }}">⬅️ Volver al Panel</a></li>
+        @if ($rol === 4)
+          <li class="{{ request()->is('equipos*') ? 'opcion-activa' : '' }}"><a href="/equipos">⚽ Mis Equipos</a></li>
+        @else
+          <li class="{{ request()->is('torneos*') ? 'opcion-activa' : '' }}"><a href="/torneos">🏆 Torneos</a></li>
+          <li><a href="{{ $rol === 1 ? '/dashboard/admin' : '/dashboard/organizador' }}">⬅️ Volver al Panel</a></li>
+        @endif
         <li><a href="/">🏠 Volver al Inicio</a></li>
       </ul>
     </aside>
@@ -27,6 +34,9 @@
       <div class="barra-superior-usuario">
         <h1>@yield('encabezado')</h1>
         <div class="tarjeta-usuario-sesion">
+          @if ($rol === 4)
+            <span class="etiqueta-rol-usuario">Director Técnico</span>
+          @endif
           <strong>{{ auth()->user()->nombres }} {{ auth()->user()->apellidos }}</strong>
           <form method="POST" action="/logout" style="display:inline;">
             @csrf

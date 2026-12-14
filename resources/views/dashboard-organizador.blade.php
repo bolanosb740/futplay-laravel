@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>FUTPLAY | Dashboard Organizador</title>
-  <meta name="csrf-token" content="{{ csrf_token() }}"> <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
   <link rel="stylesheet" href="{{ asset('css/estilos-dashboard.css') }}">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -16,9 +17,9 @@
         <h2>FUTPLAY</h2>
       </div>
       <ul class="lista-opciones-menu">
-        <li class="opcion-activa"><a href="#">🏆 Crear / Gestionar Torneos</a></li>
-        <li><a href="#afiliaciones">🛡️ Afiliar / Expulsar Equipos</a></li>
-        <li><a href="/torneos">🏆 Gestionar Torneos (BD)</a></li>
+        <li class="opcion-activa"><a href="/dashboard/organizador">🏆 Mi Panel</a></li>
+        <li><a href="/torneos">📋 Gestionar Torneos</a></li>
+        <li><a href="/torneos/reporte" target="_blank">📄 Reporte PDF</a></li>
         <li><a href="/">🏠 Volver al Inicio</a></li>
       </ul>
     </aside>
@@ -33,78 +34,20 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 1: CREAR TORNEO -->
       <div class="bloque-seccion-dashboard">
-        <h2>CREAR NUEVO TORNEO DE MICROFÚTBOL</h2>
-        <form id="form-crear-torneo">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
-            <div class="campo-formulario">
-              <label style="color:var(--negro);">Nombre del Torneo:</label>
-              <input type="text" id="t-nombre" placeholder="Ej. Copa Élite FutPlay" style="background:var(--claro); color:var(--negro);" required>
-            </div>
-            <div class="campo-formulario">
-              <label style="color:var(--negro);">Ruta de Imagen / Logo:</label>
-              <input type="text" id="t-imagen" value="/imagenes/torneo1.svg" style="background:var(--claro); color:var(--negro);" required>
-            </div>
-            <div class="campo-formulario">
-              <label style="color:var(--negro);">Inscripción por Persona (COP):</label>
-              <input type="number" id="t-valor-persona" min="0" placeholder="20000" style="background:var(--claro); color:var(--negro);" required>
-            </div>
-            <div class="campo-formulario">
-              <label style="color:var(--negro);">Inscripción por Equipo (COP):</label>
-              <input type="number" id="t-valor-equipo" min="0" placeholder="150000" style="background:var(--claro); color:var(--negro);" required>
-            </div>
-          </div>
-
-          <div class="campo-formulario">
-            <label style="color:var(--negro);">Descripción del Torneo (Mín. 100 - Máx. 500 caracteres):</label>
-            <textarea id="t-desc" rows="3" style="background:var(--claro); color:var(--negro); width:100%;" placeholder="Escribe aquí los detalles del torneo, las reglas y la sede..." required></textarea>
-            <small id="char-counter" style="color:var(--gris);">0 / 500 caracteres</small>
-          </div>
-
-          <button type="submit" class="boton_final" style="margin-top:10px; border:none; cursor:pointer;">PUBLICAR TORNEO</button>
-        </form>
+        <h2>BIENVENIDO A TU PANEL</h2>
+        <p style="color:var(--gris); margin-bottom:15px; font-size:14px;">
+          Desde aquí puedes crear y administrar tus torneos de microfútbol. Los datos se guardan en la base de datos.
+        </p>
+        <a href="/torneos/create" class="boton_final" style="display:inline-block;">+ CREAR TORNEO</a>
+        <a href="/torneos" class="boton-secundario" style="display:inline-block; margin-left:10px; color:var(--negro); border-color:var(--negro);">VER MIS TORNEOS</a>
+        <a href="/torneos/reporte" target="_blank" class="boton-secundario" style="display:inline-block; margin-left:10px; color:var(--negro); border-color:var(--negro);">REPORTE PDF</a>
       </div>
-
-      <!-- SECCIÓN 2: MIS TORNEOS Y ESTADO -->
-      <div class="bloque-seccion-dashboard">
-        <h2>MIS TORNEOS CREADOS</h2>
-        <div id="contenedor-torneos" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px;"></div>
-      </div>
-
-      <!-- SECCIÓN 3: AFILIAR / EXPULSAR EQUIPOS Y JUGADORES -->
-      <div class="bloque-seccion-dashboard" id="afiliaciones">
-        <h2>AFILIAR / SACAR EQUIPOS Y JUGADORES</h2>
-        
-        <form id="form-afiliar" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-bottom:20px;">
-          <div class="campo-formulario">
-            <label style="color:var(--negro);">Selecciona Torneo:</label>
-            <select id="a-torneo" style="background:var(--claro); color:var(--negro);" required></select>
-          </div>
-          <div class="campo-formulario">
-            <label style="color:var(--negro);">Tipo Afiliación:</label>
-            <select id="a-tipo" style="background:var(--claro); color:var(--negro);">
-              <option value="equipo">Equipo</option>
-              <option value="jugador">Jugador</option>
-            </select>
-          </div>
-          <div class="campo-formulario">
-            <label style="color:var(--negro);">Nombre del Equipo/Jugador:</label>
-            <input type="text" id="a-nombre" placeholder="Ej. Halcones FC" style="background:var(--claro); color:var(--negro);" required>
-          </div>
-          <div class="campo-formulario" style="display:flex; align-items:flex-end;">
-            <button type="submit" class="boton_final" style="width:100%; border:none; cursor:pointer;">AFILIAR AHORA</button>
-          </div>
-        </form>
-
-        <h3 style="font-size:20px; color:var(--negro); margin-bottom:10px;">Gestión de Participantes por Torneo</h3>
-        <div id="tabla-participantes"></div>
-      </div>
-
     </main>
   </div>
 
-  @include('partials.sesion') <script src="{{ asset('js/auth.js') }}"></script>
+  @include('partials.sesion')
+  <script src="{{ asset('js/auth.js') }}"></script>
   <script src="{{ asset('js/dashboard-organizador.js') }}"></script>
 </body>
 </html>
